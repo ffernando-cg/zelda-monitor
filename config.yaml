@@ -1,0 +1,228 @@
+# ================================================================
+#  Monitor Switch 2 – The Legend of Zelda 40th Anniversary Edition
+#  MSRP: USA $519.99 USD | México $14,499 MXN
+#  Las entradas con XXXX o enabled: false se ignoran.
+#
+#  render: true   = necesita navegador. El celular (Termux) la omite; solo corre en PC.
+#  jsonld_fiable  = sus datos estructurados coincidieron con la página real, con y sin
+#                   stock (probado nov 2026). Sin esto, "en stock" en los datos no basta
+#                   y se avisa como VERIFICAR.
+#  sold_out_markers = texto del HTML que prueba que está agotado; manda sobre todo.
+# ================================================================
+
+# Este archivo va en el repositorio. Los tokens de Telegram, el tema de ntfy y el token de
+# Mercado Libre van en secretos.yaml (ver secretos.ejemplo.yaml), que nunca se sube.
+open_browser: false    # true si lo corres en tu PC: abre la página al detectar stock
+interval_seconds: 45   # por tienda. No bajes de ~30s o te bloquean más rápido.
+reminder_minutes: 10   # si sigue disponible, recuérdalo cada N minutos (0 = un solo aviso)
+heartbeat_times: ["09:00", "21:00"]   # "sigo vivo". Si no llega, revisa el celular.
+
+products:
+  # =================== MÉXICO: el celular las puede leer ===================
+  - name: Amazon México
+    country: MX
+    type: amazon
+    url: https://www.amazon.com.mx/dp/B0HJ6F8L6V
+    cart_url: https://www.amazon.com.mx/gp/aws/cart/add.html?ASIN.1=B0HJ6F8L6V&Quantity.1=1
+    max_price: 14499
+    interval_seconds: 180  # más seguido provoca captchas (comprobado nov 2026)
+    # Amazon México también vende como "Amazon Estados Unidos"; ambos cuentan como oficiales.
+    require_seller: ["vendedor amazon", "vendido por amazon", "sold by amazon"]
+
+  - name: Walmart México
+    country: MX
+    type: jsonld
+    # Sus carruseles traen botones "Agregar" de otros productos: solo cuenta el de la ficha.
+    buy_selector: '[data-testid="add-to-cart-section"] [data-automation-id="atc"]'
+    # "Agotado" dentro de la sección de compra manda sobre los datos estructurados.
+    sold_out_regex: ['data-testid="add-to-cart-section"(?:(?!</section>).){0,1500}?>Agotado<']
+    url: https://www.walmart.com.mx/ip/Nintendo-Switch-2-Zelda-40th/00004549688543
+    max_price: 14499
+
+  - name: Bodega Aurrerá
+    country: MX
+    type: jsonld
+    # Misma plataforma que Walmart: mismas reglas. Su botón se carga con JavaScript, así que
+    # con stock suele avisar como "verificar" (por los datos estructurados).
+    buy_selector: '[data-testid="add-to-cart-section"] [data-automation-id="atc"]'
+    sold_out_regex: ['data-testid="add-to-cart-section"(?:(?!</section>).){0,1500}?>Agotado<']
+    url: https://www.bodegaaurrera.com.mx/ip/00004549688543
+    max_price: 14499
+
+  - name: Palacio de Hierro
+    country: MX
+    type: jsonld
+    jsonld_fiable: true
+    url: https://www.elpalaciodehierro.com/nintendo-nintendo-switch-2-edicion-del-40.%C2%BA-aniversario-the-legend-of-zelda-45792124.html
+    max_price: 14499
+
+  - name: Sears
+    country: MX
+    type: jsonld
+    # Sus datos dicen "InStock" aunque esté agotada; este marcador es el confiable.
+    sold_out_markers: ["productoAgotado"]
+    url: https://www.sears.com.mx/producto/4878020/consola-nintendo-switch-2-tloz-40th-anniversary
+    max_price: 14499
+
+  - name: Gameplanet
+    country: MX
+    type: jsonld
+    # Listada a $17,999.99 (arriba del MSRP); solo avisará si baja.
+    url: https://gameplanet.com/producto/consola-nintendo-switch-2-edicion-del-40-aniversario-the-legend-of-zelda-nsw2/
+    max_price: 14499
+
+  - name: Elektra
+    country: MX
+    type: elektra
+    interval_seconds: 120  # sus fichas pesan ~3.4 MB
+    url: https://www.elektra.mx/consola-nintendo-switch-2-256gb-edicion-40-aniversario-zelda-ocarina-1302545225/p
+    max_price: 14499
+    require_seller: ["Elektra"]   # también tiene vendedores externos
+
+  # Ofertas que publica la comunidad: cubre Sanborns, Liverpool, Costco, Sam's, Mercado Libre,
+  # etc., a veces en tienda física. Avisa una vez por oferta y descarta las ya expiradas.
+  - name: Promodescuentos
+    country: MX
+    type: rss_ofertas
+    interval_seconds: 300
+    url: https://www.promodescuentos.com/rss/todas
+    max_price: 14499
+
+  # =================== USA: el rastreador NowInStock ===================
+  # Tiendas que el celular no lee directo. Siempre avisa como "verificar".
+  - name: Target (NowInStock)
+    country: US
+    type: nowinstock
+    tracker_store: Target
+    interval_seconds: 240
+    reminder_minutes: 30
+    url: https://www.nowinstock.net/videogaming/consoles/nintendoswitch2/
+    buy_url: https://www.target.com/p/nintendo-8482-switch-2-the-legend-of-zelda-40th-anniversary-edition-console-system/-/A-1013322047
+    max_price: 519.99
+
+  - name: Best Buy (NowInStock)
+    country: US
+    type: nowinstock
+    tracker_store: Best Buy
+    interval_seconds: 240
+    reminder_minutes: 30
+    url: https://www.nowinstock.net/videogaming/consoles/nintendoswitch2/
+    buy_url: https://www.bestbuy.com/product/switch-2-the-legend-of-zelda-40th-anniversary-edition/J7GSL57HTY
+    max_price: 519.99
+
+  - name: Walmart US (NowInStock)
+    country: US
+    type: nowinstock
+    tracker_store: Walmart
+    interval_seconds: 240
+    reminder_minutes: 30
+    url: https://www.nowinstock.net/videogaming/consoles/nintendoswitch2/
+    buy_url: https://www.walmart.com/ip/Nintendo-Switch-2-The-Legend-of-Zelda-40th-Anniversary-Edition/21002656445?selectedSellerId=0
+    max_price: 519.99
+
+  - name: Amazon US (NowInStock)
+    country: US
+    type: nowinstock
+    tracker_store: Amazon
+    interval_seconds: 240
+    reminder_minutes: 30
+    url: https://www.nowinstock.net/videogaming/consoles/nintendoswitch2/
+    buy_url: https://www.amazon.com/dp/B0HJ6F8L6V
+    max_price: 519.99
+
+  # =================== USA: el celular la puede leer ===================
+  - name: Nintendo Store (US)
+    country: US
+    type: jsonld
+    jsonld_fiable: true
+    url: https://www.nintendo.com/us/store/products/nintendo-switch-2-the-legend-of-zelda-40th-anniversary-edition-121642/
+    max_price: 519.99
+
+  # =================== Solo con navegador (PC); el celular no las ve ===================
+  - name: Coppel
+    country: MX
+    type: jsonld
+    render: true           # sin navegador responde 403
+    # Sus datos dicen "InStock" aunque esté agotada. Coppel la llama "Ocarina of Time",
+    # pero la foto de la ficha es la consola 40 aniversario.
+    sold_out_markers: [">Agotado<", ">No disponible<"]
+    url: https://www.coppel.com/pdp/consola-portatil-nintendo-switch-2-de-256-gb-edicion-the-legend-of-zelda-ocarina-of-time-pm-2504763
+    max_price: 14499
+
+  - name: Liverpool
+    country: MX
+    type: jsonld
+    render: true           # responde 404 sin navegador y "Access Denied" en navegador automatizado
+    url: https://www.liverpool.com.mx/tienda/pdp/consola-porttil-switch-de-256-gb-edicin-especial-nintendo-40th-aniversario-the-legend-of-zelda/1209632507?skuId=1209632507
+    max_price: 14499
+
+  - name: Best Buy
+    country: US
+    type: jsonld
+    render: true           # sin navegador no responde; con navegador dio error de conexión
+    url: https://www.bestbuy.com/product/switch-2-the-legend-of-zelda-40th-anniversary-edition/J7GSL57HTY
+    max_price: 519.99
+    require_seller: ["Best Buy"]
+
+  - name: Target
+    country: US
+    type: jsonld
+    render: true           # sin señales de stock legibles, ni siquiera con navegador
+    url: https://www.target.com/p/nintendo-8482-switch-2-the-legend-of-zelda-40th-anniversary-edition-console-system/-/A-1013322047
+    max_price: 519.99
+
+  - name: GameStop
+    country: US
+    type: jsonld
+    render: true           # sin navegador responde 403
+    # "Solo en tienda física" no se puede comprar en línea; se trata como agotado.
+    sold_out_markers: ["exclusively in stores"]
+    url: https://www.gamestop.com/consoles-hardware/nintendo-switch-2/products/nintendo-switch-2-the-legend-of-zelda-40th-anniversary-edition/20037854.html
+    max_price: 519.99
+
+  - name: Walmart US
+    country: US
+    type: jsonld
+    render: true           # desde México responde 404, también con navegador
+    url: https://www.walmart.com/ip/Nintendo-Switch-2-The-Legend-of-Zelda-40th-Anniversary-Edition/21002656445?selectedSellerId=0
+    max_price: 519.99
+    require_seller: ["Walmart"]
+
+  # =================== Desactivadas o por completar ===================
+  - name: Amazon US
+    enabled: false         # desde una IP de México oculta el stock de todo ("no puede enviarse")
+    country: US
+    type: amazon
+    url: https://www.amazon.com/dp/B0HJ6F8L6V
+    cart_url: https://www.amazon.com/gp/aws/cart/add.html?ASIN.1=B0HJ6F8L6V&Quantity.1=1
+    max_price: 519.99
+    require_seller: ["sold by amazon", "vendedor amazon", "vendido por amazon"]
+
+  - name: Costco México
+    enabled: false         # la URL redirige a la categoría: hace falta la ficha actual
+    country: MX
+    type: jsonld
+    render: true
+    url: https://www.costco.com.mx/Electronicos/Videojuegos/Nintendo-Switch/Nintendo-Switch-2-The-Legend-of-Zelda-Edicion-40-Aniversario/p/705699
+    max_price: 14499
+
+  - name: Mercado Libre (tienda oficial)
+    country: MX
+    type: mercadolibre     # sus páginas piden verificación de cuenta; se usa su API con token
+    product_id: MLMXXXX    # ID de catálogo (aparece en la URL como /p/MLM12345678)
+    buy_url: https://www.mercadolibre.com.mx/p/MLMXXXX
+    max_price: 14499
+    require_seller: ["oficial:"]
+
+  - name: Sanborns
+    country: MX
+    type: jsonld
+    url: https://www.sanborns.com.mx/producto/XXXX
+    max_price: 14499
+
+
+  - name: Sam's Club México
+    country: MX
+    type: jsonld
+    url: https://www.sams.com.mx/XXXX
+    max_price: 14499

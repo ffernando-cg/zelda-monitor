@@ -1,0 +1,2 @@
+# Saltos de línea Unix siempre: un script .sh con saltos de Windows no corre en Termux.
+* text=auto eol=lf

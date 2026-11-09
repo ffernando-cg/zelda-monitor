@@ -1,0 +1,15 @@
+[Unit]
+Description=Monitor Switch 2 Zelda
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/zelda-monitor
+ExecStart=/opt/zelda-monitor/.venv/bin/python monitor.py
+# Para separar por país: ExecStart=... monitor.py --country US
+Environment=TELEGRAM_BOT_TOKEN=
+Environment=TELEGRAM_CHAT_ID=
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

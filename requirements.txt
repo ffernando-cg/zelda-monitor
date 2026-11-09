@@ -1,0 +1,5 @@
+httpx>=0.27
+beautifulsoup4>=4.12
+pyyaml>=6.0
+# Solo en PC, para tiendas con render: true. No funciona en Termux:
+#   pip install playwright && playwright install chromium

@@ -1,0 +1,7 @@
+# Datos privados y estado local: nunca al repositorio
+secretos.yaml
+*.log
+ofertas_vistas.json
+.version_rechazada
+__pycache__/
+.venv/
