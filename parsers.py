@@ -503,11 +503,20 @@ def analizar_nowinstock(html: str, status: int, p: dict) -> Resultado:
 RE_EXCLUIR_OFERTA = re.compile(r"control|funda|estuche|amiibo|\bcase\b|\bmica\b|protector|\bjuego\b")
 
 
-def oferta_es_la_consola(titulo: str) -> bool:
+PRECIO_MIN_CONSOLA = 8000   # MXN: juegos y controles cuestan menos de 3,000
+
+
+def oferta_es_la_consola(titulo: str, precio: float | None = None) -> bool:
+    """Las tiendas nombran la consola de muchas formas: Coppel la llama "Nintendo Switch 2 de
+    256 GB Edición The Legend of Zelda: Ocarina Of Time". Se acepta por el título o, si el
+    título es ambiguo, por el precio, que separa la consola de juegos y accesorios."""
     t = normalizar(titulo)
     if "zelda" not in t or "switch" not in t or RE_EXCLUIR_OFERTA.search(t):
         return False
-    return bool(re.search(r"consola|aniversario|anniversary|40th", t))
+    if re.search(r"consola|console|aniversario|anniversary|40th|\b256 ?gb\b"
+                 r"|(edicion|edition) (the legend of )?zelda|zelda (edition|edicion)", t):
+        return True
+    return precio is not None and precio >= PRECIO_MIN_CONSOLA
 
 
 def leer_rss_ofertas(xml: str) -> list[dict]:
@@ -515,10 +524,10 @@ def leer_rss_ofertas(xml: str) -> list[dict]:
     salida = []
     for item in ElementTree.fromstring(xml).iter("item"):
         titulo = (item.findtext("title") or "").strip()
-        if not oferta_es_la_consola(titulo):
-            continue
         descripcion = item.findtext("description") or ""
         monto = re.search(r"\$\s*([\d.,]+)", descripcion) or re.search(r"\$\s*([\d.,]+)", titulo)
+        if not oferta_es_la_consola(titulo, parse_precio(monto.group(1)) if monto else None):
+            continue
         try:
             fecha = parsedate_to_datetime(item.findtext("pubDate") or "")
         except (TypeError, ValueError):

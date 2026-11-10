@@ -373,6 +373,36 @@ class Ofertas(unittest.TestCase):
                   "Consola Nintendo Switch 2 Mario Kart"):
             self.assertFalse(oferta_es_la_consola(t), t)
 
+    def test_titulos_reales_de_promodescuentos(self):      # búsqueda del 9 nov 2026
+        consolas = ("COPPEL - Nintendo Switch 2 de 256 GB Edición The Legend of Zelda: Ocarina Of Time",
+                    "Amazon: Nintendo Switch 2 Zelda edition",
+                    "WALMART: NINTENDO SWITCH 2 edición Zelda 40th",
+                    "Coppel: Consola Nintendo Switch 2 Zelda 40 aniversario",
+                    "El Palacio de Hierro: Nintendo Switch 2 Edición del 40.º aniversario The Legend of Zelda")
+        juegos_y_accesorios = (
+            "Coppel: The Legend of Zelda: Ocarina Of Time para Nintendo Switch 2",
+            "AMAZON BUSINESS: The Legend of Zelda: Ocarina of Time, Nintendo Switch 2",
+            "Sears: Zelda ocarina of Time versión foil | Nintendo Switch 2",
+            "Mercado Libre: The Legend of Zelda para Nintendo Switch 2",
+            "Amazon: Metroid Ravenous o Zelda ocarina of time - Nintendo Switch 2 (con cupón)",
+            "Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition",
+            "Sears: Control Pro Controller Tloz 40Th Edición The Legend Of Zelda para Nintendo Switch 2",
+            "Coppel: Control Nintendo Switch 2 Ocarina Of Time Edicion Especial")
+        for t in consolas:
+            self.assertTrue(oferta_es_la_consola(t), t)
+        for t in juegos_y_accesorios:
+            self.assertFalse(oferta_es_la_consola(t, 1299.0), t)
+
+    def test_titulo_ambiguo_se_decide_por_precio(self):
+        self.assertTrue(oferta_es_la_consola("Coppel: Nintendo Switch 2 Zelda Ocarina", 13299.0))
+        self.assertFalse(oferta_es_la_consola("Coppel: Nintendo Switch 2 Zelda Ocarina", 1299.0))
+        self.assertFalse(oferta_es_la_consola("Coppel: Nintendo Switch 2 Zelda Ocarina", None))
+
+    def test_rss_usa_el_precio_para_decidir(self):
+        o = leer_rss_ofertas(_rss(("Coppel: Nintendo Switch 2 Zelda Ocarina", "$13,299 - Coppel",
+                                   "Mon, 09 Nov 2026 16:00:00 -0600")))
+        self.assertEqual(len(o), 1)
+
     def test_lee_precio_de_descripcion(self):
         o = leer_rss_ofertas(_rss((CONSOLA_MX, "$13,999 - Elektra", "Fri, 06 Nov 2026 18:35:03 -0600")))[0]
         self.assertEqual(o["precio"], 13999.0)
