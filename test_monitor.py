@@ -173,6 +173,11 @@ class Evaluar(unittest.TestCase):
     def test_precio_raro_pide_verificar(self):
         self.assertEqual(evaluar(MX, self.r(precio=1449.0))[0], VERIFICAR)
 
+    def test_tope_de_nivel_verificar(self):                 # Nintendo Store
+        p = {**MX, "max_alert_level": VERIFICAR}
+        self.assertEqual(evaluar(p, self.r())[0], VERIFICAR)
+        self.assertIsNone(evaluar(p, self.r(precio=99999.0))[0])
+
     def test_agotado_y_ciego_no_avisan(self):
         self.assertIsNone(evaluar(MX, self.r(estado=AGOTADO))[0])
         self.assertIsNone(evaluar(MX, self.r(estado=CIEGO))[0])
@@ -236,6 +241,22 @@ class FlujoDeAlertas(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(e), 1)
         self.assertIn("30+ min", e[0]["text"])
         self.assertTrue(e[0]["disable_notification"])
+
+
+class FlujoNintendo(unittest.IsolatedAsyncioTestCase):
+    """Stock que entra y sale en lotes (Nintendo Store, 10 nov 2026)."""
+    P = {**FlujoDeAlertas.P, "max_alert_level": VERIFICAR, "reminder_minutes": 0,
+         "alert_note": "reintenta agregar al carrito"}
+    correr = FlujoDeAlertas.correr
+
+    async def test_avisa_cada_lote_como_verificar_sin_recordatorios(self):
+        S, A = FlujoDeAlertas.STOCK, FlujoDeAlertas.AGOTADA
+        e = await self.correr([S, S, S, A, S, S, A, S], intervalo=900)
+        self.assertEqual(len(e), 3)                      # una por cada entrada a stock
+        for m in e:
+            self.assertIn("POSIBLE STOCK", m["text"])
+            self.assertIn("reintenta agregar al carrito", m["text"])
+            self.assertFalse(m["disable_notification"])  # sigue siendo urgente
 
 
 WALMART = {**MX,

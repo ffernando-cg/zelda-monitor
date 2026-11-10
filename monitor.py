@@ -264,6 +264,9 @@ def evaluar(p: dict, r: Resultado) -> tuple[str | None, str]:
             return None, f"vendedor no oficial: {r.vendedor[:60]!r}"
     if dudas:
         return VERIFICAR, "; ".join(dudas)
+    # Tiendas cuya página dice "disponible" aunque el carrito pueda rechazarlo (config).
+    if p.get("max_alert_level") == VERIFICAR:
+        return VERIFICAR, r.motivo or "OK"
     return DISPONIBLE, r.motivo or "OK"
 
 
@@ -277,7 +280,8 @@ def texto_alerta(nivel: str, nombre: str, p: dict, r: Resultado, motivo: str,
         cabeza = f"🟡 POSIBLE STOCK, verifica: {nombre}"
     if recordatorio:
         cabeza = "⏰ Sigue disponible: " + nombre
-    return f"{cabeza}\n{r.titulo or 'Switch 2 Zelda'}\n{precio}\n{motivo}"
+    nota = f"\n💡 {p['alert_note']}" if p.get("alert_note") else ""
+    return f"{cabeza}\n{r.titulo or 'Switch 2 Zelda'}\n{precio}\n{motivo}{nota}"
 
 
 async def vigilar(p: dict, cfg: dict, client: httpx.AsyncClient, notif: Notificador,

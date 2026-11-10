@@ -137,6 +137,13 @@ products:
     jsonld_fiable: true
     url: https://www.nintendo.com/us/store/products/nintendo-switch-2-the-legend-of-zelda-40th-anniversary-edition-121642/
     max_price: 519.99
+    # Libera piezas en lotes que se apartan en carritos en segundos: la página dice
+    # "disponible" (JSON-LD e isSalableQty) aunque al agregar salga "The requested quantity
+    # is not available". NowInStock registró 6+ entradas y salidas el 10 nov 2026.
+    # Avisa en cada nueva entrada, pero como 🟡 y sin recordatorios.
+    max_alert_level: VERIFICAR
+    reminder_minutes: 0
+    alert_note: "Nintendo libera lotes chicos. Si dice 'quantity is not available', reintenta agregar al carrito cada 30-60 s por unos minutos."
 
   # =================== Solo con navegador (PC); el celular no las ve ===================
   - name: Coppel
